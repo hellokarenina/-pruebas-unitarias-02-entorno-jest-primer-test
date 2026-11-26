@@ -1,5 +1,11 @@
 import request from 'supertest';
 import app from '../src/app';
+import {
+  limpiarTareas,
+  obtenerTodasLasTareas,
+  crearTarea
+} from "../src/services/tareas.service";
+
 
 
 describe("POST /tareas", () => {
@@ -34,3 +40,29 @@ describe("POST /tareas", () => {
     expect(response.body.mensaje).toMatch(/obligatorios/i);
   });
 });
+
+
+describe("GET /tareas", () => {
+  it("Debe responder con un arreglo de tareas", async () => {
+    const res = await request(app).get("/tareas");
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+});
+
+
+describe("Servicio de tareas", () => {
+  it("Debe limpiar todas las tareas", () => {
+    crearTarea({
+      titulo: "Tarea de prueba",
+      descripcion: "Verificar limpieza",
+      completada: false
+    });
+
+    limpiarTareas();
+
+    expect(obtenerTodasLasTareas()).toEqual([]);
+  });
+});
+
